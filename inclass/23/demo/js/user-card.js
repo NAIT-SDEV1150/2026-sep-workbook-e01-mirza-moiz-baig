@@ -81,17 +81,18 @@ class UserCard extends HTMLElement {
     this.locationElement = content.querySelector('.location');
     this.aboutElement = content.querySelector('.about');
     this.button = content.querySelector('button');
-    this.handleButtonClick = this.handleButtonClick.bind(this);
+    this.handleButtonClick = this.handleButtonClick.bind(this);// binds the meaning of this keyword with the usercard
     shadow.append(content);
   }
 
-  connectedCallback() {
-    // TODO: Add the button event listener.
-    // TODO: Render any user data that was set before the element connected.
+  connectedCallback() { // .append/.appendChild() makes this run
+    // when and where the event listener will be attached to the button.
+    this.button.addEventListener('click', this.handleButtonClick);
+    this.render();
   }
 
-  disconnectedCallback() {
-    // TODO: Remove the button event listener.
+  disconnectedCallback() { // removeChild makes this run.
+    this.button.removeEventListener('click', this.handleButtonClick); // cleanup
   }
 
   static get observedAttributes() {
@@ -116,7 +117,6 @@ class UserCard extends HTMLElement {
   }
 
   get user() {
-    // TODO: Return the current user object.
     return null;
   }
 
@@ -137,11 +137,21 @@ class UserCard extends HTMLElement {
   }
 
   setFollowed(value, emitEvent = true) {
-    this.#followed = Boolean(value);
+    this.#followed = Boolean(value);// sets the value of followed state to true or false
     this.button.textContent = this.#followed ? 'Following' : 'Follow';
-    this.toggleAttribute('followed', this.#followed);
+    this.toggleAttribute('followed', this.#followed);// adds or removes the followed attribute based on internal state
+    // this line ensures that CSS and state stay aligned.
     if (emitEvent) {
-      // TODO: dispatch a custom event (on follow)
+      this.dispatchEvent(new CustomEvent('follow-change', {
+        detail: { // this holds data that the event stores
+          id: this.#user?.id ?? this.getAttribute('user-id') ?? null,
+          followed: this.#followed,
+        },// data can be accessed using e.detail.id
+        bubbles: true,// permission for the event to propagate to parent elements.
+        composed: true,// Can this event cross the shadow Boundary?
+        // cancellable: true or false (can I use e.preventDefault())
+        // bubbles, composed and cancellable can only hold Boolean values.
+      }));
     }
   }
 
@@ -154,7 +164,7 @@ class UserCard extends HTMLElement {
       this.locationElement.textContent = user.location;
       this.aboutElement.textContent = user.about;
       this.image.alt = `Profile photo for ${user.name}`;
-      this.handleButtonClick.textContent = this.followed ? 'Following' : 'Follow';
+      this.button.textContent = this.followed ? 'Following' : 'Follow';
     }
   }
 }
