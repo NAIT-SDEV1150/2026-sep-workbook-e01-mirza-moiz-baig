@@ -11,7 +11,7 @@ function renderCard(user = testUser) {
   return card;
 }
 
-afterEach(() => {
+afterEach(() => { // clean up
   document.body.innerHTML = '';
   vi.unstubAllGlobals();
 });
