@@ -28,7 +28,14 @@ describe('user-card', () => {
   // Fill these in during class. The component is complete; our job is to
   // prove its public behavior through DOM, property, method, attribute, and
   // event assertions.
-  it.todo('renders Shadow DOM content from the user property');
+  it('renders Shadow DOM content from the user property', () => {
+    // Arrange and Act
+    const card = renderCard();
+    // Assert
+    expect(card.shadowRoot.querySelector('h2').textContent).toBe('Clarence James');
+    expect(card.shadowRoot.querySelector('.location').textContent).toBe('Sunshine Coast, Australia');
+    expect(card.shadowRoot.querySelector('.about').textContent).toContain('AU contact');
+  });
 
   it.todo('renders a profile image with useful alt text');
 
