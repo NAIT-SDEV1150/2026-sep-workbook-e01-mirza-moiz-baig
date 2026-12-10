@@ -37,13 +37,67 @@ describe('user-card', () => {
     expect(card.shadowRoot.querySelector('.about').textContent).toContain('AU contact');
   });
 
-  it.todo('renders a profile image with useful alt text');
+  it('renders a profile image with useful alt text', () => {
+    // Arrange and act
+    const card = renderCard();
+    const image = card.shadowRoot.querySelector('img');
+    // assert
+    expect(image.getAttribute('src')).toBe('https://randomuser.me/api/portraits/men/75.jpg');
+    expect(image.getAttribute('alt')).toBe('Profile photo for Clarence James');
+  });
 
-  it.todo('updates the card when the user property changes');
+  it('updates the card when the user property changes', () => {
+    // Arrange
+    const card = renderCard();
+    // Act
+    card.user = testUsers[1];
+    // assert
+    expect(card.getAttribute('user-id')).toBe('aa3aca4b-d139-4ae7-bd65-1d601cdaf3f2');
+    expect(card.shadowRoot.querySelector('h2').textContent).toBe('Brayden Silva');
+    expect(card.shadowRoot.querySelector('.location').textContent).toBe('Saint Paul, United States');
+  });
 
-  it.todo('updates followed state with follow() and unfollow()');
+  it('updates followed state with follow() and unfollow()', () => {
+    // arrange
+    const card = renderCard();
+    const button = card.shadowRoot.querySelector('button');
+    // act
+    card.follow();
+    // assert
+    expect(card.followed).toBe(true);
+    expect(card.hasAttribute('followed')).toBe(true);// <user-card follow>
+    expect(button.textContent).toBe('Following');
+  });
 
-  it.todo('syncs observed attributes into component state');
+  it('syncs observed attributes into component state', () => {
+    // arrange
+    const card = renderCard();
+    const image = card.shadowRoot.querySelector('img');
+    // act
+    card.setAttribute('avatar', 'https://randomuser.me/api/portraits/men/32.jpg');
+    card.setAttribute('followed', '');
+    // assert
+    expect(image.getAttribute('src')).toBe('https://randomuser.me/api/portraits/men/32.jpg');
+    expect(card.followed).toBe(true);
+    expect(card.shadowRoot.querySelector('button').textContent).toBe('Following');
+  });
 
-  it.todo('dispatches a bubbling and composed follow-change event');
+  it('dispatches a bubbling and composed follow-change event', () => {
+    // arrange
+    const card = renderCard();
+    const listener = vi.fn(); // a recorder (it records every function call history)
+    // vi.fn() stands for vitest mock function (remembers history of function calls)
+    document.body.addEventListener('follow-change', listener);
+    // Act
+    card.shadowRoot.querySelector('button').click();
+    // Assert
+    expect(listener).toHaveBeenCalledTimes(1);
+    const event = listener.mock.calls[0][0]; // mock.calls is an array [0] is the first function call [0] is the first argument of that call.
+    expect(event.detail).toEqual({
+      id: '2788dcba-54f4-4bc6-9233-a5da11845daa',
+      followed: true
+    });
+    expect(event.bubbles).toBe(true);
+    expect(event.composed).toBe(true);
+  });
 });
