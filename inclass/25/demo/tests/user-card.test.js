@@ -13,7 +13,7 @@ function renderCard(user = testUser) {
 
 afterEach(() => { // clean up
   document.body.innerHTML = '';
-  vi.unstubAllGlobals();
+  vi.unstubAllGlobals();// fetch, document, 
 });
 
 describe('user-card', () => {
@@ -93,6 +93,7 @@ describe('user-card', () => {
     // Assert
     expect(listener).toHaveBeenCalledTimes(1);
     const event = listener.mock.calls[0][0]; // mock.calls is an array [0] is the first function call [0] is the first argument of that call.
+    // [function1[arguements1],function2[arguements2],function3[arguements3]]
     expect(event.detail).toEqual({
       id: '2788dcba-54f4-4bc6-9233-a5da11845daa',
       followed: true
